@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@zoom/probesdk':
+        specifier: ^1.0.4
+        version: 1.0.4
       '@zoom/videosdk':
         specifier: ^2.4.5
         version: 2.4.5
@@ -848,6 +851,9 @@ packages:
 
   '@vitest/utils@4.1.8':
     resolution: {integrity: sha512-uOJamYALNhfJ6iolExyQM40yIQwDqYnkKtQ5VCiSe17E33H0aQ/u+1GlRuz4LZBk6Mm3sg90G9hEbmEt37C1Zg==}
+
+  '@zoom/probesdk@1.0.4':
+    resolution: {integrity: sha512-bMPvEAwS8Dj8UaubhGH8ey3V+iaHW/WVbP5jZXefD33Eng1Zdu3Gm5nvSevmoDPoiGkJnwkXqCJga8TuNCBpsQ==}
 
   '@zoom/videosdk@2.4.5':
     resolution: {integrity: sha512-C73+Fe6vAG6lw9y0jd50R3bBbLn5hrPMINC5XsZwwvBJ4L3l/AOXyBXBAgXCz8squejLaoTPldqOeI2QIsoLtw==}
@@ -2955,6 +2961,8 @@ snapshots:
       '@vitest/pretty-format': 4.1.8
       convert-source-map: 2.0.0
       tinyrainbow: 3.1.0
+
+  '@zoom/probesdk@1.0.4': {}
 
   '@zoom/videosdk@2.4.5': {}
 
