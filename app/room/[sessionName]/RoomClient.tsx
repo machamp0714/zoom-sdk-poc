@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import type { Role } from '@/lib/zoom/roles';
+import { RoomBody } from './RoomBody';
 
 type Props = { sessionName: string; name: string; role: Role };
 
@@ -9,6 +10,10 @@ export function RoomClient({ sessionName, name, role }: Props) {
   const [status, setStatus] = useState<'idle' | 'joining' | 'joined' | 'error'>('idle');
   const [count, setCount] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [client, setClient] = useState<any>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [stream, setStream] = useState<any>(null);
   const clientRef = useRef<unknown>(null);
 
   useEffect(() => {
@@ -25,17 +30,19 @@ export function RoomClient({ sessionName, name, role }: Props) {
         const { token, session_name } = await res.json();
 
         const ZoomVideo = (await import('@zoom/videosdk')).default;
-        const client = ZoomVideo.createClient();
-        clientRef.current = client;
-        await client.init('en-US', 'Global', { patchJsMedia: true });
-        client.on('connection-change', (p: { state: string }) => {
+        const c = ZoomVideo.createClient();
+        clientRef.current = c;
+        await c.init('en-US', 'Global', { patchJsMedia: true });
+        c.on('connection-change', (p: { state: string }) => {
           if (p.state === 'Connected') setStatus('joined');
         });
-        const recount = () => setCount(client.getAllUser().length);
-        client.on('user-added', recount);
-        client.on('user-removed', recount);
-        await client.join(session_name, token, name);
+        const recount = () => setCount(c.getAllUser().length);
+        c.on('user-added', recount);
+        c.on('user-removed', recount);
+        await c.join(session_name, token, name);
         if (cancelled) return;
+        setClient(c);
+        setStream(c.getMediaStream());
         setStatus('joined');
         recount();
       } catch (e) {
@@ -50,6 +57,8 @@ export function RoomClient({ sessionName, name, role }: Props) {
   }, [sessionName, identity, name, role]);
 
   if (status === 'error') return <p style={{ color: 'red' }} data-testid="room-error">接続エラー: {error}</p>;
+  if (status === 'joined' && client && stream)
+    return <RoomBody client={client} stream={stream} role={role} sessionName={sessionName} />;
   return (
     <section data-testid="room-status">
       <p>状態: {status} / 参加者数: <span data-testid="participant-count">{count}</span></p>
