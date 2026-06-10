@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "copy:probe": "cp node_modules/@zoom/probesdk/dist/prober.js node_modules/@zoom/probesdk/dist/prober.wasm public/",
+    "predev": "pnpm copy:probe",
     "dev": "next dev",
+    "prebuild": "pnpm copy:probe",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

@@ -33,4 +33,5 @@ livekit-poc にあって Zoom Video SDK で **そのままは再現できない 
 ## 追加で判明（spec 外）
 
 - ⚠️ **`@zoom/probesdk@1.0.4` の依存宣言漏れ**: `ua-parser-js` を import するが package.json に依存記載がなく、そのままでは `next build` が `Module not found` で失敗する。`ua-parser-js` を明示追加して回避。
-- ⚠️ **Probe SDK の総合診断は wasm + Zoom インフラ到達性**を使うため、CI/ヘッドレス環境では実行制約がある（カメラ権限・ネットワーク前提）。
+- ⚠️ **Probe SDK の総合診断は wasm + Zoom インフラ到達性**を使うため、CI/ヘッドレス環境では実行制約がある（カメラ権限・ネットワーク前提）。Playwright 実機確認: **デバイス診断は成功（15 デバイス検出）**、`startToDiagnose` は prober.js/wasm 配信後も **Zoom インフラ outbound が要る**ためサンドボックスでは未完了。
+- ⚠️ **`startToDiagnose` のアセット配信**: `prober.js` / `prober.wasm` を自前で配信し URL を渡す必要がある（空文字だと同一オリジン 404 でハング）。`@zoom/probesdk/dist` から `public/` へコピーして解決。

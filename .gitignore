@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Probe SDK assets are copied from node_modules on predev/prebuild
+/public/prober.js
+/public/prober.wasm

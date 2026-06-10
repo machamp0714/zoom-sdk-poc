@@ -29,6 +29,15 @@ precall は 2 段に集約した: **(1) デバイス権限+列挙**、**(2) `sta
 
 `video/audio-statistic-data-change` と `network-quality-change` を購読。ただし提供フィールドは SDK バージョン依存で、**bitrate / RTT / jitter は欠落しうる**（LiveKit の標準 `RTCStatsReport` は網羅的）。欠落値は UI で `N/A` 表示にフォールバックする（→ cannot-reproduce.md）。
 
-## 検証メモ
+## 実装/検証で判明した運用上の注意（Probe SDK アセット配信）
+
+`startToDiagnose(jsUrl, wasmUrl, ...)` に**空文字を渡すと同一オリジンの `/prober.js` を取りに行き 404 → 診断がハング**する。
+`@zoom/probesdk/dist/prober.js` と `prober.wasm` を `public/` に配信し、`'/prober.js'` / `'/prober.wasm'` を明示的に渡す必要がある。
+本 POC では `package.json` の `copy:probe`（`predev`/`prebuild` で自動実行）で `node_modules` から `public/` へコピーする（バイナリは git 管理外）。
+
+## 検証メモ（Playwright MCP で実機確認済み）
 - 統計正規化（`normalizeQos` / `networkLabel`）は vitest で検証済み。
-- precall のデバイス/ネットワーク診断は **creds 非依存**でブラウザ実行しうる（カメラ権限が要る）。`quality-panel` の実値は join 後にのみ流れる（creds 必須）。
+- ロビー→submit→`/precall` 遷移、precall の `btn-start-test` 描画を Playwright で確認。
+- **デバイス診断は creds 非依存で実機動作を確認**: 「テストを開始」→ `✓ デバイス（カメラ/マイク権限） — 15 デバイス検出`（Playwright のフェイクメディア）。
+- `startToDiagnose`（ネットワーク/Zoom インフラ総合診断）は **prober.js/wasm の配信**が前提（200 を確認）。実際の合否は **Zoom インフラへの outbound 到達性**が要るため、サンドボックス/ヘッドレス CI では完了しない（→ cannot-reproduce.md）。
+- `quality-panel` の実値は join 後にのみ流れる（creds 必須）。

@@ -45,8 +45,10 @@ export function PrecallClient({ name, sessionName, role }: Props) {
       // 2. ネットワーク / Zoom インフラ（startToDiagnose の総合診断）
       let netOk = false; let netDetail = '';
       try {
+        // prober.js / prober.wasm は public/ から配信（@zoom/probesdk/dist からコピー）。
+        // 空文字を渡すと同一オリジンの /prober.js を 404 で取りに行き診断がハングする。
         const report = await prober.startToDiagnose(
-          '', '',
+          '/prober.js', '/prober.wasm',
           { probeDuration: 8000, connectTimeout: 15000, domain: 'zoom.us' },
           () => {},
         );
