@@ -1,0 +1,36 @@
+# 再現不可 / 要注意リスト（実装で確定）
+
+livekit-poc にあって Zoom Video SDK で **そのままは再現できない / 注意が要る** 項目。各項目に「実装で得た一次情報」を付す。
+
+## 1. 🔴 標準 `RTCStatsReport` ベースの bitrate / jitter / RTT
+
+- **livekit**: `getRTCStatsReport()` で WebRTC 標準統計（bitrate/jitter/RTT/loss）を網羅取得。
+- **Zoom**: `network-quality-change`(0-5 のレベル) と `video/audio-statistic-data-change`（FPS・解像度・音声 loss 等）のみ。**bitrate / jitter / RTT は標準イベントに無い**（QSS=Quality of Service Subscription プラン契約が前提）。
+- **一次情報**: `stats.ts` の `normalizeQos` は `jitter`/`bandwidth`/`rtt` が欠落しうる前提で `null` を返し、UI（QualityPanel）は `N/A` 表示にフォールバックする設計にした。**この POC で最大の差分**。
+
+## 2. ⚠️ 接続テストの段階粒度（TURN / WebSocket / Reconnect の個別判定）
+
+- **livekit**: `ConnectionCheck` が 8 段階を個別に success/failure 判定。
+- **Zoom**: `@zoom/probesdk` の `Prober.startToDiagnose` は**総合診断レポート**（`networkDiagnosticResult` / `basicInfoEntries` / `featureEntries`）を1つ返す型。TURN/WebSocket 等の段階別合否は出ない。
+- **一次情報**: precall は「デバイス権限+列挙」「総合診断」の2段に集約した。段階別の可視化が要件なら別途レポートを分解する必要がある。
+
+## 3. ⚠️ token レベルの publish 禁止（observer）
+
+- **livekit**: grants（`canPublish: false`）でトークンに publish 不可を埋め込める。
+- **Zoom**: JWT `role_type` は host(1)/participant(0) の2値のみ。**トークン由来の publish 拒否は表現できない**。
+- **一次情報**: `roles.ts` の `canBroadcast('observer') === false` を**アプリ層**で見て ControlBar を非表示にし `observer-note` を表示。厳格な publish 禁止は host の制御（`removeUser` 等）で担保する設計。
+
+## 4. ⚠️ per-call の録画 filepath / minio endpoint 直指定
+
+- **livekit**: Egress 起動時に出力先 filepath / S3 endpoint を per-call で指定可能。
+- **Zoom**: BYOS（Bring Your Own Storage）は**アカウント単位**設定で、通話ごとの filepath 直指定は不可。
+- **一次情報**: POC は「Zoom クラウドに録画 → `recording_completed` webhook → アプリが DL → `@aws-sdk/client-s3` で minio 転送」で代替。出力キーは `zoom-poc/{session}/{ts}.mp4` をアプリ側で採番。
+
+## 5. ⚠️ 録画は有料 Cloud Recording アドオン必須
+
+- **一次情報**: `startCloudRecording()` のボタン活性遷移までは creds で確認できるが、`recording_completed`→DL→`transferred` の end-to-end は**有料 Cloud Recording アドオン有効化が前提**（ユーザー手動）。未有効時は Zoom がエラーを返す。
+
+## 追加で判明（spec 外）
+
+- ⚠️ **`@zoom/probesdk@1.0.4` の依存宣言漏れ**: `ua-parser-js` を import するが package.json に依存記載がなく、そのままでは `next build` が `Module not found` で失敗する。`ua-parser-js` を明示追加して回避。
+- ⚠️ **Probe SDK の総合診断は wasm + Zoom インフラ到達性**を使うため、CI/ヘッドレス環境では実行制約がある（カメラ権限・ネットワーク前提）。
