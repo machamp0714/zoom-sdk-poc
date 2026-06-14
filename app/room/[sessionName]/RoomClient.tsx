@@ -45,6 +45,13 @@ export function RoomClient({ sessionName, name, role }: Props) {
         setStream(c.getMediaStream());
         setStatus('joined');
         recount();
+        // 開発時のみ: 接続テスト検証（Playwright ハーネス）から
+        // getWebRTCStatsReportData() 等の Stream API を直接叩けるよう公開する。
+        if (process.env.NODE_ENV !== 'production') {
+          (window as unknown as { __zoom?: unknown }).__zoom = {
+            client: c, stream: c.getMediaStream(), role,
+          };
+        }
       } catch (e) {
         if (!cancelled) { setError(String(e)); setStatus('error'); }
       }
