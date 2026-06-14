@@ -68,3 +68,11 @@ export function summarizeSelectedRoute(stats: RawStat[]): SelectedRoute {
 
   return { connected: true, rttMs, local, remote, viaTurnTls443: !!viaTurnTls443, relayCandidates };
 }
+
+// 複数 PC（音声/映像など）の要約から UI に出す代表 1 本を選ぶ。
+// connected かつ local 解決済みを優先し、その中で TURN/TLS/443 を最優先（経路退避が一番の関心事のため）。
+export function pickPrimaryRoute(routes: SelectedRoute[]): SelectedRoute | null {
+  const connected = routes.filter((r) => r.connected && r.local);
+  if (connected.length === 0) return null;
+  return connected.find((r) => r.viaTurnTls443) ?? connected[0];
+}

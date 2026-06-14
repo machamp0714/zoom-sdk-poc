@@ -3,6 +3,7 @@ import { canBroadcast, canRecord, canManageParticipants, type Role } from '@/lib
 import { VideoGrid } from './VideoGrid';
 import { ControlBar } from './ControlBar';
 import { QualityPanel } from './QualityPanel';
+import { RouteDiagnostics } from './RouteDiagnostics';
 import { RecordingControls } from './RecordingControls';
 import { ModeratorControls } from './ModeratorControls';
 
@@ -14,6 +15,7 @@ export function RoomBody({ client, stream, role, sessionName }: Props) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <VideoGrid client={client} stream={stream} />
       <QualityPanel client={client} />
+      <RouteDiagnostics />
       {canRecord(role) && <RecordingControls client={client} sessionName={sessionName} />}
       {canManageParticipants(role) && <ModeratorControls client={client} />}
       {canBroadcast(role)

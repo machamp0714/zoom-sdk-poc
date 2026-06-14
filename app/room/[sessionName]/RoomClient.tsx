@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Role } from '@/lib/zoom/roles';
 import { RoomBody } from './RoomBody';
+import { installPeerConnectionCapture } from '@/lib/zoom/pc-capture';
 
 type Props = { sessionName: string; name: string; role: Role };
 
@@ -29,6 +30,8 @@ export function RoomClient({ sessionName, name, role }: Props) {
         if (!res.ok) throw new Error(`token HTTP ${res.status}`);
         const { token, session_name } = await res.json();
 
+        // SDK ロード前に RTCPeerConnection を捕捉（経路診断パネル用）。
+        installPeerConnectionCapture();
         const ZoomVideo = (await import('@zoom/videosdk')).default;
         const c = ZoomVideo.createClient();
         clientRef.current = c;

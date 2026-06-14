@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { summarizeSelectedRoute } from './route-probe';
+import { summarizeSelectedRoute, pickPrimaryRoute, type SelectedRoute } from './route-probe';
 
 // 実機 getStats（Issue #1 検証, docs/samples/connection-test-samples.json）に基づく最小フィクスチャ。
 // Zoom Web SDK は selected pair の local 側が TURN/TLS/443 の relay になる。
@@ -37,5 +37,24 @@ describe('summarizeSelectedRoute', () => {
     expect(r.connected).toBe(false);
     expect(r.local).toBeNull();
     expect(r.viaTurnTls443).toBe(false);
+  });
+});
+
+const disconnected: SelectedRoute = { connected: false, rttMs: null, local: null, remote: null, viaTurnTls443: false, relayCandidates: [] };
+const plainHost: SelectedRoute = { connected: true, rttMs: 20, local: { candidateType: 'host' }, remote: { candidateType: 'host' }, viaTurnTls443: false, relayCandidates: [] };
+const turnTls: SelectedRoute = { connected: true, rttMs: 111, local: { candidateType: 'relay', relayProtocol: 'tls', url: 'turns:x:443' }, remote: { candidateType: 'host' }, viaTurnTls443: true, relayCandidates: [] };
+
+describe('pickPrimaryRoute', () => {
+  it('returns null when nothing is connected', () => {
+    expect(pickPrimaryRoute([disconnected, disconnected])).toBeNull();
+    expect(pickPrimaryRoute([])).toBeNull();
+  });
+
+  it('returns a connected route over disconnected ones', () => {
+    expect(pickPrimaryRoute([disconnected, plainHost])).toBe(plainHost);
+  });
+
+  it('prefers a TURN/TLS/443 route (most informative) when multiple are connected', () => {
+    expect(pickPrimaryRoute([plainHost, turnTls])).toBe(turnTls);
   });
 });
