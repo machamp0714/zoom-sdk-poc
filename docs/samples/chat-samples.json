@@ -1,0 +1,186 @@
+{
+  "session": "chat-1781488023",
+  "base": "http://localhost:3000",
+  "sdk": "@zoom/videosdk@2.4.5",
+  "tests": {
+    "A_sendToAll": {
+      "ok": true,
+      "sent": {
+        "id": "1-{4540E440-9BF1-0494-ADF2-E288B1EFA0B4}",
+        "message": "{\"t\":\"mnd1\",\"c\":\"public\",\"k\":\"text\",\"b\":\"hello-all\"}",
+        "sender": {
+          "name": "Alice",
+          "userId": 16778240,
+          "userGuid": "2F86DBB7-B9C7-C87D-3296-B8B28EA65FE0"
+        },
+        "receiver": {
+          "name": "Everyone",
+          "userId": 0
+        },
+        "timestamp": 1781488034132
+      }
+    },
+    "A_bobReceived": [
+      {
+        "id": "1-{4540E440-9BF1-0494-ADF2-E288B1EFA0B4}",
+        "message": "{\"t\":\"mnd1\",\"c\":\"public\",\"k\":\"text\",\"b\":\"hello-all\"}",
+        "sender": {
+          "name": "Alice",
+          "userId": 16778240,
+          "userGuid": "2F86DBB7-B9C7-C87D-3296-B8B28EA65FE0"
+        },
+        "receiver": {
+          "name": "Everyone",
+          "userId": 0
+        },
+        "timestamp": 1781488034247
+      }
+    ],
+    "B_targetedSend": {
+      "ok": true,
+      "sent": {
+        "id": "1-{BB406E5C-0F82-998D-BBE9-4DB7B6B22EB8}",
+        "message": "{\"t\":\"mnd1\",\"c\":\"private\",\"k\":\"text\",\"b\":\"hi-bob-only\"}",
+        "sender": {
+          "name": "Alice",
+          "userId": 16778240,
+          "userGuid": "2F86DBB7-B9C7-C87D-3296-B8B28EA65FE0"
+        },
+        "receiver": {
+          "name": "Bob",
+          "userId": 33555456,
+          "userGuid": "ACDB62AB-FF73-02B7-5AF9-F9FEA9B526C2"
+        },
+        "timestamp": 1781488036757
+      }
+    },
+    "B_bobReceivedAll": [
+      {
+        "id": "1-{4540E440-9BF1-0494-ADF2-E288B1EFA0B4}",
+        "message": "{\"t\":\"mnd1\",\"c\":\"public\",\"k\":\"text\",\"b\":\"hello-all\"}",
+        "sender": {
+          "name": "Alice",
+          "userId": 16778240,
+          "userGuid": "2F86DBB7-B9C7-C87D-3296-B8B28EA65FE0"
+        },
+        "receiver": {
+          "name": "Everyone",
+          "userId": 0
+        },
+        "timestamp": 1781488034247
+      },
+      {
+        "id": "1-{BB406E5C-0F82-998D-BBE9-4DB7B6B22EB8}",
+        "message": "{\"t\":\"mnd1\",\"c\":\"private\",\"k\":\"text\",\"b\":\"hi-bob-only\"}",
+        "sender": {
+          "name": "Alice",
+          "userId": 16778240,
+          "userGuid": "2F86DBB7-B9C7-C87D-3296-B8B28EA65FE0"
+        },
+        "receiver": {
+          "name": "Bob",
+          "userId": 33555456,
+          "userGuid": "ACDB62AB-FF73-02B7-5AF9-F9FEA9B526C2"
+        },
+        "timestamp": 1781488036877
+      }
+    ],
+    "C_commandSend": {
+      "ok": true,
+      "sent": {
+        "timestamp": 1781488039382,
+        "text": "{\"t\":\"mnd1\",\"c\":\"public\",\"k\":\"text\",\"b\":\"cmd-broadcast\"}",
+        "receiverId": 0,
+        "senderId": 16778240
+      }
+    },
+    "C_bobCmdReceived": [
+      {
+        "senderId": "16778240",
+        "senderName": "Alice",
+        "senderGuid": "2F86DBB7-B9C7-C87D-3296-B8B28EA65FE0",
+        "text": "{\"t\":\"mnd1\",\"c\":\"public\",\"k\":\"text\",\"b\":\"cmd-broadcast\"}",
+        "timestamp": 1781488039500,
+        "msgid": "1-{B6467733-628A-4B12-9D87-794982955FAD}"
+      }
+    ],
+    "D_aliceChatMeta": {
+      "privilege": 1,
+      "receivers": [
+        {
+          "isManager": false,
+          "userId": 0,
+          "displayName": "Everyone",
+          "isHost": false
+        },
+        {
+          "userId": 33555456,
+          "displayName": "Bob",
+          "isHost": false
+        }
+      ],
+      "historyLen": 2
+    },
+    "D_setNoOne": {
+      "ok": true
+    },
+    "D_bobSendUnderNoOne": {
+      "blocked": true,
+      "via": "rejected",
+      "detail": "{\"type\":\"OPERATION_TIMEOUT\",\"errorCode\":1}"
+    },
+    "E_fileTransfer": {
+      "enabled": true,
+      "setting": {
+        "typeLimit": "",
+        "sizeLimit": 2147483648
+      },
+      "sendFile": {
+        "ok": true,
+        "type": "function"
+      }
+    },
+    "F_carolHistory": {
+      "historyLen": 0,
+      "history": [],
+      "rxLen": 0
+    },
+    "F_aliceHistoryLen": 3
+  },
+  "users": {
+    "alice": {
+      "userId": 16778240,
+      "displayName": "Alice",
+      "isHost": true,
+      "audio": "",
+      "bVideoOn": false,
+      "userIdentity": "Alice-y92cdu",
+      "userGuid": "2F86DBB7-B9C7-C87D-3296-B8B28EA65FE0",
+      "isPhoneUser": false,
+      "isInFailover": false,
+      "userKey": "Alice-y92cdu",
+      "isRtmpUser": false,
+      "isManager": false,
+      "isAllowIndividualRecording": false,
+      "isVideoConnect": true,
+      "subsessionId": ""
+    },
+    "bob": {
+      "userId": 33555456,
+      "displayName": "Bob",
+      "isHost": false,
+      "audio": "",
+      "bVideoOn": false,
+      "userIdentity": "Bob-0lj6gb",
+      "userGuid": "ACDB62AB-FF73-02B7-5AF9-F9FEA9B526C2",
+      "isPhoneUser": false,
+      "isInFailover": false,
+      "userKey": "Bob-0lj6gb",
+      "isRtmpUser": false,
+      "isManager": false,
+      "isAllowIndividualRecording": false,
+      "isVideoConnect": true,
+      "subsessionId": ""
+    }
+  }
+}

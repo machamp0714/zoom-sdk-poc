@@ -6,6 +6,7 @@ import { QualityPanel } from './QualityPanel';
 import { RouteDiagnostics } from './RouteDiagnostics';
 import { RecordingControls } from './RecordingControls';
 import { ModeratorControls } from './ModeratorControls';
+import { ChatPanel } from './ChatPanel';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Props = { client: any; stream: any; role: Role; sessionName: string };
@@ -18,6 +19,7 @@ export function RoomBody({ client, stream, role, sessionName }: Props) {
       <RouteDiagnostics />
       {canRecord(role) && <RecordingControls client={client} sessionName={sessionName} />}
       {canManageParticipants(role) && <ModeratorControls client={client} />}
+      <ChatPanel client={client} role={role} />
       {canBroadcast(role)
         ? <ControlBar client={client} stream={stream} />
         : <p data-testid="observer-note" style={{ fontSize: 12, color: '#666' }}>観覧モード（オブザーバー）：視聴のみ。</p>}

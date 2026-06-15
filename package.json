@@ -11,6 +11,7 @@
     "start": "next start",
     "lint": "eslint",
     "verify:connection": "node scripts/verify-connection-test.mjs",
+    "verify:chat": "node scripts/verify-chat.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },
