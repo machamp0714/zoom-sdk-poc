@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Role } from '@/lib/zoom/roles';
+import { clearStaleProbeModule } from '@/lib/zoom/probe-module';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Props = { name: string; sessionName: string; role: Role };
@@ -45,13 +46,30 @@ export function PrecallClient({ name, sessionName, role }: Props) {
       // 2. ネットワーク / Zoom インフラ（startToDiagnose の総合診断）
       let netOk = false; let netDetail = '';
       try {
+        // 前回ロード時に prober.js が作った非設定可能な window.Module が残っていると、
+        // SDK 内部の `delete window.Module`（strict mode）が TypeError を投げる。
+        // 値を falsy に落として SDK の delete 分岐をスキップさせる。詳細は probe-module.ts。
+        clearStaleProbeModule();
         // prober.js / prober.wasm は public/ から配信（@zoom/probesdk/dist からコピー）。
         // 空文字を渡すと同一オリジンの /prober.js を 404 で取りに行き診断がハングする。
-        const report = await prober.startToDiagnose(
+        //
+        // probeDuration は SDK 内部で Math.max(120000, x) にクランプされ最低2分になる
+        // （= ここで値を渡しても効かない）。短縮するには公式が示す stopToDiagnose で
+        // 早期打ち切りし、その時点までのデータでレポートを生成させる。
+        const diagnose = prober.startToDiagnose(
           '/prober.js', '/prober.wasm',
-          { probeDuration: 8000, connectTimeout: 15000, domain: 'zoom.us' },
+          { connectTimeout: 15000, domain: 'zoom.us' },
           () => {},
         );
+        // 15秒で打ち切る。startToDiagnose の Promise は stopToDiagnose が発火する
+        // onReportObserver で resolve されるため、diagnose をそのまま await すればよい。
+        const stopTimer = setTimeout(() => { prober.stopToDiagnose?.(); }, 15000);
+        let report: any;
+        try {
+          report = await diagnose;
+        } finally {
+          clearTimeout(stopTimer);
+        }
         netOk = !!report;
         netDetail = report?.networkDiagnosticResult ? '診断レポート取得' : 'レポート空';
       } catch (e) { netDetail = String(e); }
@@ -77,6 +95,7 @@ export function PrecallClient({ name, sessionName, role }: Props) {
       <h1>接続テスト（Probe SDK）</h1>
       <p>名前: {name} / セッション: {sessionName} / 役割: {role}</p>
       <button data-testid="btn-start-test" onClick={start} disabled={running}>{running ? 'テスト中…' : 'テストを開始'}</button>
+      <button data-testid="btn-skip-test" onClick={proceed} disabled={running} style={{ marginLeft: 8 }}>テストせずに入室</button>
       {error && <p data-testid="precall-error" style={{ color: 'red' }}>エラー: {error}</p>}
       <ul data-testid="precall-rows" style={{ marginTop: 16, listStyle: 'none', paddingLeft: 0 }}>
         {rows.map((r) => (

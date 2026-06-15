@@ -34,9 +34,9 @@ export function QualityPanel({ client }: Props) {
     <aside data-testid="quality-panel" style={{ fontSize: 12, padding: 8, border: '1px solid #ccc', borderRadius: 4 }}>
       <h3 style={{ margin: '0 0 8px' }}>品質パネル</h3>
       <div>ネットワーク: uplink={net.uplink} / downlink={net.downlink}</div>
-      <div>映像: {video ? `${video.resolution ?? '-'} / ${video.fps ?? '-'}fps / loss=${video.packetLossPct?.toFixed(2) ?? 'N/A'}% / jitter=${video.jitterMs ?? 'N/A'}ms` : '取得待ち'}</div>
-      <div>音声: {audio ? `loss=${audio.packetLossPct?.toFixed(2) ?? 'N/A'}% / jitter=${audio.jitterMs ?? 'N/A'}ms` : '取得待ち'}</div>
-      <p style={{ color: '#999', marginTop: 4 }}>※ bitrate/RTT は Zoom 標準イベント非提供のため N/A になりうる</p>
+      <div>映像: {video ? `${video.resolution ?? '-'} / ${video.fps ?? '-'}fps / ${video.bitrateKbps?.toFixed(0) ?? 'N/A'}kbps / loss=${video.packetLossPct?.toFixed(2) ?? 'N/A'}% / jitter=${video.jitterMs ?? 'N/A'}ms / rtt=${video.rttMs ?? 'N/A'}ms` : '取得待ち'}</div>
+      <div>音声: {audio ? `${audio.bitrateKbps?.toFixed(0) ?? 'N/A'}kbps / loss=${audio.packetLossPct?.toFixed(2) ?? 'N/A'}% / jitter=${audio.jitterMs ?? 'N/A'}ms / rtt=${audio.rttMs ?? 'N/A'}ms` : '取得待ち'}</div>
+      <p style={{ color: '#999', marginTop: 4 }}>※ bitrate/RTT/jitter/loss は QoS API で取得（受信側 video は相手映像を attach 中のみ）。経路診断は webrtc-internals 経由（→ docs/connection-test.md）</p>
     </aside>
   );
 }

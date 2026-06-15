@@ -2,11 +2,25 @@
 
 livekit-poc にあって Zoom Video SDK で **そのままは再現できない / 注意が要る** 項目。各項目に「実装で得た一次情報」を付す。
 
-## 1. 🔴 標準 `RTCStatsReport` ベースの bitrate / jitter / RTT
+## 1. ✅【訂正済み】bitrate / jitter / RTT は取得**できる**（旧結論は誤り）
+
+> 当初この項目を「🔴 取得不可（QSS プラン必須）」としていたが、**Issue #1 の実機検証（SDK 2.4.5）で誤りと判明**。
+> 一次資料は [`connection-test.md`](./connection-test.md) §1、生サンプルは `docs/samples/connection-test-samples.json`。
 
 - **livekit**: `getRTCStatsReport()` で WebRTC 標準統計（bitrate/jitter/RTT/loss）を網羅取得。
-- **Zoom**: `network-quality-change`(0-5 のレベル) と `video/audio-statistic-data-change`（FPS・解像度・音声 loss 等）のみ。**bitrate / jitter / RTT は標準イベントに無い**（QSS=Quality of Service Subscription プラン契約が前提）。
-- **一次情報**: `stats.ts` の `normalizeQos` は `jitter`/`bandwidth`/`rtt` が欠落しうる前提で `null` を返し、UI（QualityPanel）は `N/A` 表示にフォールバックする設計にした。**この POC で最大の差分**。
+- **Zoom（実測・訂正後）**: `getVideoStatisticData()`/`getAudioStatisticData()` と `video/audio-statistic-data-change` が
+  **bitrate / rtt / jitter / avg_loss / fps / 解像度 / bandwidth を実値で返す**（QSS アドオン契約なしの通常セッションで確認）。
+  さらに `getWebRTCStatsReportData()`（2.3.0+）で標準 RTCStats 形（RTP 層）も取得できる。
+- **一次情報**: `stats.ts` の `normalizeQos` に `bitrateKbps`（bps→kbps、audio は string も数値化）を追加。欠落時のみ `null`→`N/A`。
+- **残差**: 受信（decode）側の video 指標は相手映像を `attachVideo` 中のみ非ゼロ。**真の差分は §1' へ移動**（下記）。
+
+## 1'. 🔴 経路診断（candidate / `relayProtocol` / `turns:…:443` / selected pair）は **SDK API では不可**
+
+- **livekit / 標準 getStats**: candidate-pair から ICE 経路を取得可能。
+- **Zoom**: `getWebRTCStatsReportData()` の stats.type は **RTP 層のみ**（`candidate-pair`/`transport`/`*-candidate` を含まない）。
+  → **経路診断は Zoom SDK の API からは取れない**。これが接続テスト観点での**最大の差分**。
+- **代替**: 実 `RTCPeerConnection` は存在するので、生 `getStats()` / `chrome://webrtc-internals` Dump で
+  `relayProtocol=tls` / `turns:…:443` / selected pair が完全に見える（→ `connection-test.md` §2-b/§3、`lib/zoom/route-probe.ts`）。
 
 ## 2. ⚠️ 接続テストの段階粒度（TURN / WebSocket / Reconnect の個別判定）
 

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Role } from '@/lib/zoom/roles';
 import { RoomBody } from './RoomBody';
+import { installPeerConnectionCapture } from '@/lib/zoom/pc-capture';
 
 type Props = { sessionName: string; name: string; role: Role };
 
@@ -29,6 +30,8 @@ export function RoomClient({ sessionName, name, role }: Props) {
         if (!res.ok) throw new Error(`token HTTP ${res.status}`);
         const { token, session_name } = await res.json();
 
+        // SDK ロード前に RTCPeerConnection を捕捉（経路診断パネル用）。
+        installPeerConnectionCapture();
         const ZoomVideo = (await import('@zoom/videosdk')).default;
         const c = ZoomVideo.createClient();
         clientRef.current = c;
@@ -45,6 +48,13 @@ export function RoomClient({ sessionName, name, role }: Props) {
         setStream(c.getMediaStream());
         setStatus('joined');
         recount();
+        // 開発時のみ: 接続テスト検証（Playwright ハーネス）から
+        // getWebRTCStatsReportData() 等の Stream API を直接叩けるよう公開する。
+        if (process.env.NODE_ENV !== 'production') {
+          (window as unknown as { __zoom?: unknown }).__zoom = {
+            client: c, stream: c.getMediaStream(), role,
+          };
+        }
       } catch (e) {
         if (!cancelled) { setError(String(e)); setStatus('error'); }
       }
