@@ -12,7 +12,9 @@ import { summarizeSelectedRoute, pickPrimaryRoute, type SelectedRoute } from './
 
 const STORE = '__zoomCapturedPCs__';
 const FLAG = '__zoomPcPatched__';
-type CaptureWin = Window & { [STORE]?: RTCPeerConnection[]; [FLAG]?: boolean };
+// typeof globalThis を含めること。RTCPeerConnection は Window interface ではなく
+// グローバル宣言（globalThis）側にあるため、Window のみだと w.RTCPeerConnection が解決しない。
+type CaptureWin = Window & typeof globalThis & { [STORE]?: RTCPeerConnection[]; [FLAG]?: boolean };
 
 // SDK の動的 import より前に呼ぶこと。多重適用は冪等にスキップする。
 export function installPeerConnectionCapture(): void {

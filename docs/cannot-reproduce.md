@@ -44,6 +44,18 @@ livekit-poc にあって Zoom Video SDK で **そのままは再現できない 
 
 - **一次情報**: `startCloudRecording()` のボタン活性遷移までは creds で確認できるが、`recording_completed`→DL→`transferred` の end-to-end は**有料 Cloud Recording アドオン有効化が前提**（ユーザー手動）。未有効時は Zoom がエラーを返す。
 
+## 6. 🔴 チャットの永続化 / 履歴 / CSV は Zoom Chat に無い（Issue #3）
+
+> 一次資料は [`chat-verification.md`](./chat-verification.md)、生サンプルは `docs/samples/chat-samples.json`。
+
+- **minedia（現行）**: ActionCable + DB。3 階層チャネル / ロール別権限 / 履歴 API / CSV / 添付 / スタンプ / 録画状態通知。
+- **Zoom（実測）**: テキスト送受信（`sendToAll`/`send`）と添付（`sendFile`）は ✅ 動く。しかし
+  - 🔴 **サーバ側永続化・履歴が無い**: 後から join した参加者の `getHistory()` は **0 件**（在席中に受け取った分のローカルバッファのみ）。CSV エクスポートも当然不可。
+  - ⚠️ **3 階層チャネルはチャネル ACL ではなく送信側 fan-out**でしか作れない（`sendToAll` か `send(text,userId)` のみ。`resolveZoomDelivery` 参照）。秘匿性がクライアント任せになる。
+  - 🔴 **ロール別権限は host/participant しか SDK が知らない**（`getReceivers()` は `isHost`/`isManager` のみ）。panelist/observer を区別できず、app-role を別途伝搬する必要がある。`setPrivilege` も `All/NoOne/EveryonePublicly` の 3 段階のみで細粒度 ACL 不可。NoOne 下の participant 送信は `OPERATION_TIMEOUT` で reject される。
+  - ⚠️ content_type（text/stamp/archive_status）は Zoom に無く、アプリ層の封筒エンコードで表現する。
+- **結論**: 実査チャットの中核要件（永続化・履歴・CSV・厳密な権限）ほど Zoom ネイティブでは満たせず自前実装に戻る。**チャットは ActionCable + DB 継続を推奨**（→ `chat-verification.md` 結論サマリ、`minedia/minedia-www#5317`）。
+
 ## 追加で判明（spec 外）
 
 - ⚠️ **`@zoom/probesdk@1.0.4` の依存宣言漏れ**: `ua-parser-js` を import するが package.json に依存記載がなく、そのままでは `next build` が `Module not found` で失敗する。`ua-parser-js` を明示追加して回避。

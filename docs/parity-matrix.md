@@ -14,6 +14,7 @@ GH-5317 DEC-02（メディアベンダ選定）の一次資料。各行は **liv
 | 7 | 録画(A+B) | **サーバー** Egress 起動 → minio（filepath 自前指定） | **client** `getRecordingClient().startCloudRecording()` → Zoom クラウド → `session.recording_completed` webhook → DL → minio 転送 | ⚠️ | 差大 | **サーバー処理の重心が逆**（下記）。Zoom クラウド経由必須・**要有料アドオン**・BYOS はアカウント単位で per-call filepath 不可 |
 | 8 | Webhook 検証(B) | `WebhookReceiver` | `x-zm-signature` の HMAC-SHA256（`v0:{ts}:{body}`）を自前検証 + `endpoint.url_validation` チャレンジ応答 | ✅ | 同等 | `webhook.ts` で実装・vitest 検証済み |
 | 9 | 強制退出(E) | **サーバー** `RoomServiceClient.removeParticipant` | host が **client から** `client.removeUser(userId)` | ✅ | むしろ減 | **サーバー処理の重心が逆**（下記）。サーバー API 不要 |
+| 10 | チャット | **ActionCable + DB**（3 階層チャネル / ロール別権限 / 履歴 / CSV / 添付 / スタンプ） | Chat client（`sendToAll`/`send`/`chat-on-message`/`sendFile`/`setPrivilege`）＋ Command channel | 🔴 | 差大 | **テキスト送受信は ✅ 動く**が、**3 階層チャネル ACL・ロール別権限・永続化・履歴・CSV は Zoom に無く自前実装に戻る**（→ `chat-verification.md`）。**推奨: チャットは ActionCable 継続・Zoom へ寄せない**（Issue #3 結論）。Command channel は録画状態通知等の揮発シグナル向き |
 
 ## サーバー処理の重心の逆転（本 POC で確定した中核的差分）
 

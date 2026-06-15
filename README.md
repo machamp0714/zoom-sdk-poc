@@ -7,6 +7,8 @@ livekit-poc を **Zoom Video SDK** で 1:1 再現し、**LiveKit vs Zoom SDK の
 - 増分ごとの解説: [`docs/increment-0.md`](docs/increment-0.md) … [`docs/increment-4.md`](docs/increment-4.md)
 - **パリティ対照表**: [`docs/parity-matrix.md`](docs/parity-matrix.md)
 - **再現不可リスト**: [`docs/cannot-reproduce.md`](docs/cannot-reproduce.md)
+- **接続テスト検証（Issue #1）**: [`docs/connection-test.md`](docs/connection-test.md)
+- **チャット検証（Issue #3）**: [`docs/chat-verification.md`](docs/chat-verification.md)
 
 ## アーキテクチャ
 
@@ -68,6 +70,7 @@ pnpm build      # 全ルート/コンポーネントの型・コンパイル検�
 | 2 接続テスト+品質 | `/precall` で診断、ルームの品質パネル | デバイス/網テストは不要・品質実値は要 |
 | 3 録画 | host が録画開始→webhook→minio。`transferred` 表示 | 要 + **有料アドオン** |
 | 4 強制退出 | host が `removeUser` で他参加者を退出 | 要（2参加者） |
+| チャット(Issue #3) | ルームの `chat-panel` で送受信。`pnpm verify:chat` で実機 2〜3 名検証 → `docs/samples/chat-samples.json` | 要（2参加者） |
 
 ### creds 設定後の live 検証（Playwright MCP / 手動）
 
