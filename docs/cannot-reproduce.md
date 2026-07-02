@@ -34,6 +34,13 @@ livekit-poc にあって Zoom Video SDK で **そのままは再現できない 
 - **Zoom**: JWT `role_type` は host(1)/participant(0) の2値のみ。**トークン由来の publish 拒否は表現できない**。
 - **一次情報**: `roles.ts` の `canBroadcast('observer') === false` を**アプリ層**で見て ControlBar を非表示にし `observer-note` を表示。厳格な publish 禁止は host の制御（`removeUser` 等）で担保する設計。
 
+## 3'. ⚠️ サーバーレベルの不可視参加者（livekit `ParticipantPermission.hidden` 相当）
+
+- **livekit**: token の `hidden` permission で参加者を他参加者のイベント・リストから**サーバーレベル**で隠せる。
+- **Zoom**: 相当機能なし。observer は通常参加者として join し、全クライアントの `user-added` / `getAllUser()` に現れる。
+- **一次情報**: Issue #4 実機検証（→ `mirror-room.md`）。再現は**アプリ UI 層**のフィルタリングのみ
+  （`user_identity` に役割埋め込み + 可視性マトリクス）。devtools を開けば存在は分かる。
+
 ## 4. ⚠️ per-call の録画 filepath / minio endpoint 直指定
 
 - **livekit**: Egress 起動時に出力先 filepath / S3 endpoint を per-call で指定可能。

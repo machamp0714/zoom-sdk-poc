@@ -55,8 +55,9 @@ pnpm dev                                   # http://localhost:3000
 ## テスト
 
 ```bash
-pnpm test       # 純ロジック（roles/token/stats/recording-store/webhook）18 件
+pnpm test       # 純ロジック（roles/token/identity/stats/recording-store/webhook）
 pnpm build      # 全ルート/コンポーネントの型・コンパイル検証
+pnpm verify:mirror-room  # Issue #4 ミラールーム検証（要 `pnpm dev` 起動、実 Zoom 接続）
 ```
 
 ## 各増分の確認方法

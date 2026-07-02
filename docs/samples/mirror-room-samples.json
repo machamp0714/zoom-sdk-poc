@@ -1,0 +1,106 @@
+{
+  "session": "mirror-1782969859",
+  "at": "2026-07-02T05:24:19.273Z",
+  "verdicts": {
+    "V1": true,
+    "V5": "userIdentity",
+    "V2": true,
+    "V3": true,
+    "V4": true,
+    "V6": true
+  },
+  "v1": {
+    "started": true,
+    "self": {
+      "userId": 33556480,
+      "isSpeakerOnly": true,
+      "muted": null,
+      "bVideoOn": false,
+      "audio": "computer"
+    }
+  },
+  "v5": {
+    "panelistView": [
+      {
+        "userId": 33555456,
+        "displayName": "pan",
+        "userIdentity": "panelist/pan-t27uyy",
+        "userKey": "panelist/pan-t27uyy",
+        "bVideoOn": true,
+        "muted": false,
+        "audio": "computer",
+        "isSpeakerOnly": null,
+        "isHost": false
+      },
+      {
+        "userId": 16778240,
+        "displayName": "mod",
+        "userIdentity": "moderator/mod-kc705w",
+        "userKey": "moderator/mod-kc705w",
+        "bVideoOn": true,
+        "muted": false,
+        "audio": "computer",
+        "isSpeakerOnly": null,
+        "isHost": true
+      },
+      {
+        "userId": 33556480,
+        "displayName": "obs",
+        "userIdentity": "observer/obs-tvb5iu",
+        "userKey": "observer/obs-tvb5iu",
+        "bVideoOn": false,
+        "muted": null,
+        "audio": "computer",
+        "isSpeakerOnly": true,
+        "isHost": false
+      }
+    ],
+    "observerEntry": {
+      "userId": 33556480,
+      "displayName": "obs",
+      "userIdentity": "observer/obs-tvb5iu",
+      "userKey": "observer/obs-tvb5iu",
+      "bVideoOn": false,
+      "muted": null,
+      "audio": "computer",
+      "isSpeakerOnly": true,
+      "isHost": false
+    }
+  },
+  "v2": {
+    "participantListText": "参加者（2）\npan（自分）\nmod",
+    "videoGridCells": 2
+  },
+  "v3": {
+    "videoGridCells": 4,
+    "audioDecodeEvents": {
+      "count": 8,
+      "last": {
+        "bitrate": "47335.8",
+        "encoding": false,
+        "rtt": 0,
+        "max_loss": 0,
+        "avg_loss": 0,
+        "jitter": 7,
+        "sample_rate": 48
+      }
+    }
+  },
+  "v4": {
+    "participantListText": "参加者（3）\nmod（自分）\npan\nobs 👁観察者",
+    "badgeCount": 1
+  },
+  "v6": {
+    "panelistUserAddedEvents": [
+      [
+        {
+          "userId": 33556480,
+          "displayName": "obs",
+          "userIdentity": "observer/obs-tvb5iu",
+          "userKey": null
+        }
+      ]
+    ],
+    "note": "アプリ UI 層秘匿の限界の証拠: SDK イベント上は observer が panelist クライアントにも届く"
+  }
+}
