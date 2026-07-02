@@ -1,12 +1,14 @@
 'use client';
 import { useEffect, useRef } from 'react';
+import { isVisibleTo, participantRole } from '@/lib/zoom/identity';
+import type { Role } from '@/lib/zoom/roles';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-type Props = { client: any; stream: any };
+type Props = { client: any; stream: any; role: Role };
 
 // Zoom Video SDK 2.x: attachVideo が <video-player> 要素を返す。
 // video-active-change / peer-video-state-change で参加者の映像 on/off を配線する。
-export function VideoGrid({ client, stream }: Props) {
+export function VideoGrid({ client, stream, role }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -15,6 +17,9 @@ export function VideoGrid({ client, stream }: Props) {
 
     async function render(userId: number) {
       if (cells.has(userId)) return;
+      // 防御: observer は publish しない建前だが、バグで publish されても panelist のグリッドには出さない
+      const u = client.getAllUser().find((x: any) => x.userId === userId);
+      if (u && !isVisibleTo(role, participantRole(u))) return;
       const el = await stream.attachVideo(userId, 3 /* VideoQuality_360P */);
       const cell = document.createElement('div');
       cell.dataset.userId = String(userId);
@@ -50,7 +55,7 @@ export function VideoGrid({ client, stream }: Props) {
       client.off('video-active-change', onActive);
       for (const id of cells.keys()) stream.detachVideo(id).catch(() => {});
     };
-  }, [client, stream]);
+  }, [client, stream, role]);
 
   return <div ref={containerRef} data-testid="video-grid" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }} />;
 }

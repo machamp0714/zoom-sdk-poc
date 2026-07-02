@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import type { Role } from '@/lib/zoom/roles';
+import { isVisibleTo, participantRole } from '@/lib/zoom/identity';
 import { RoomBody } from './RoomBody';
 import { installPeerConnectionCapture } from '@/lib/zoom/pc-capture';
 
@@ -39,7 +40,10 @@ export function RoomClient({ sessionName, name, role }: Props) {
         c.on('connection-change', (p: { state: string }) => {
           if (p.state === 'Connected') setStatus('joined');
         });
-        const recount = () => setCount(c.getAllUser().length);
+        const recount = () => setCount(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          c.getAllUser().filter((u: any) => isVisibleTo(role, participantRole(u))).length,
+        );
         c.on('user-added', recount);
         c.on('user-removed', recount);
         await c.join(session_name, token, name);

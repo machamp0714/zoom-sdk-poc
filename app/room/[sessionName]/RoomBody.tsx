@@ -1,6 +1,7 @@
 'use client';
 import { canBroadcast, canRecord, canManageParticipants, type Role } from '@/lib/zoom/roles';
 import { VideoGrid } from './VideoGrid';
+import { ParticipantList } from './ParticipantList';
 import { ControlBar } from './ControlBar';
 import { QualityPanel } from './QualityPanel';
 import { RouteDiagnostics } from './RouteDiagnostics';
@@ -14,7 +15,8 @@ type Props = { client: any; stream: any; role: Role; sessionName: string };
 export function RoomBody({ client, stream, role, sessionName }: Props) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <VideoGrid client={client} stream={stream} />
+      <VideoGrid client={client} stream={stream} role={role} />
+      <ParticipantList client={client} role={role} />
       <QualityPanel client={client} />
       <RouteDiagnostics />
       {canRecord(role) && <RecordingControls client={client} sessionName={sessionName} />}
