@@ -75,72 +75,74 @@ async function main() {
   });
   const result = { session: SESSION, at: new Date().toISOString(), verdicts: {} };
 
-  // --- join: moderator → panelist（先に居る）→ observer（後から入る） ---
-  const mod = await newParticipant(browser, { name: 'mod', role: 'moderator' });
-  await mod.page.evaluate(async () => {
-    const { stream } = window.__zoom;
-    await stream.startAudio(); await stream.startVideo();
-  });
-  const pan = await newParticipant(browser, { name: 'pan', role: 'panelist' });
-  await pan.page.evaluate(async () => {
-    const { stream } = window.__zoom;
-    await stream.startAudio(); await stream.startVideo();
-  });
-  await armUserAddedCapture(pan);
+  try {
+    // --- join: moderator → panelist（先に居る）→ observer（後から入る） ---
+    const mod = await newParticipant(browser, { name: 'mod', role: 'moderator' });
+    await mod.page.evaluate(async () => {
+      const { stream } = window.__zoom;
+      await stream.startAudio(); await stream.startVideo();
+    });
+    const pan = await newParticipant(browser, { name: 'pan', role: 'panelist' });
+    await pan.page.evaluate(async () => {
+      const { stream } = window.__zoom;
+      await stream.startAudio(); await stream.startVideo();
+    });
+    await armUserAddedCapture(pan);
 
-  const obs = await newParticipant(browser, { name: 'obs', role: 'observer' });
-  await armAudioDecodeCapture(obs);
+    const obs = await newParticipant(browser, { name: 'obs', role: 'observer' });
+    await armAudioDecodeCapture(obs);
 
-  // --- V1: observer 受信専用音声（UI ボタン経由 = 実際のコードパス） ---
-  await obs.page.click('[data-testid="btn-observer-audio"]');
-  await obs.page.waitForSelector('[data-testid="observer-audio-on"]', { timeout: 15000 })
-    .catch(() => {});
-  const obsSelf = await obs.page.evaluate(() => {
-    const u = window.__zoom.client.getCurrentUserInfo();
-    return { userId: u.userId, isSpeakerOnly: u.isSpeakerOnly ?? null, muted: u.muted ?? null,
-      bVideoOn: !!u.bVideoOn, audio: u.audio ?? null };
-  });
-  const audioOn = await obs.page.locator('[data-testid="observer-audio-on"]').count();
-  result.v1 = { started: audioOn > 0, self: obsSelf };
-  result.verdicts.V1 = audioOn > 0 && !obsSelf.bVideoOn;
+    // --- V1: observer 受信専用音声（UI ボタン経由 = 実際のコードパス） ---
+    await obs.page.click('[data-testid="btn-observer-audio"]');
+    await obs.page.waitForSelector('[data-testid="observer-audio-on"]', { timeout: 15000 })
+      .catch(() => {});
+    const obsSelf = await obs.page.evaluate(() => {
+      const u = window.__zoom.client.getCurrentUserInfo();
+      return { userId: u.userId, isSpeakerOnly: u.isSpeakerOnly ?? null, muted: u.muted ?? null,
+        bVideoOn: !!u.bVideoOn, audio: u.audio ?? null };
+    });
+    const audioOn = await obs.page.locator('[data-testid="observer-audio-on"]').count();
+    result.v1 = { started: audioOn > 0, self: obsSelf };
+    result.verdicts.V1 = audioOn > 0 && !obsSelf.bVideoOn;
 
-  await sleep(8000); // メディア/イベント/統計の安定待ち
+    await sleep(8000); // メディア/イベント/統計の安定待ち
 
-  // --- V5: panelist から observer の identity が読めるか ---
-  const panUsers = await snapshotUsers(pan);
-  const obsSeenByPan = panUsers.find((u) => u.userId === obsSelf.userId) ?? null;
-  result.v5 = { panelistView: panUsers, observerEntry: obsSeenByPan };
-  const identitySource = obsSeenByPan?.userIdentity?.startsWith('observer/') ? 'userIdentity'
-    : obsSeenByPan?.userKey?.startsWith('observer/') ? 'userKey' : null;
-  result.verdicts.V5 = identitySource; // 'userIdentity' | 'userKey' | null(=不成立→フォールバックB検討)
+    // --- V5: panelist から observer の identity が読めるか ---
+    const panUsers = await snapshotUsers(pan);
+    const obsSeenByPan = panUsers.find((u) => u.userId === obsSelf.userId) ?? null;
+    result.v5 = { panelistView: panUsers, observerEntry: obsSeenByPan };
+    const identitySource = obsSeenByPan?.userIdentity?.startsWith('observer/') ? 'userIdentity'
+      : obsSeenByPan?.userKey?.startsWith('observer/') ? 'userKey' : null;
+    result.verdicts.V5 = identitySource; // 'userIdentity' | 'userKey' | null(=不成立→フォールバックB検討)
 
-  // --- V2: panelist の UI に observer が現れない ---
-  const panListText = await pan.page.locator('[data-testid="participant-list"]').innerText();
-  const panGridCells = await pan.page.locator('[data-testid="video-grid"] > div').count();
-  result.v2 = { participantListText: panListText, videoGridCells: panGridCells };
-  result.verdicts.V2 = !panListText.includes('obs') && panGridCells <= 2; // mod + pan(自己) のみ
+    // --- V2: panelist の UI に observer が現れない ---
+    const panListText = await pan.page.locator('[data-testid="participant-list"]').innerText();
+    const panGridCells = await pan.page.locator('[data-testid="video-grid"] > div').count();
+    result.v2 = { participantListText: panListText, videoGridCells: panGridCells };
+    result.verdicts.V2 = !panListText.includes('obs') && panGridCells <= 2; // mod + pan(自己) のみ
 
-  // --- V3: observer が映像・音声を受信できている ---
-  const obsGridCells = await obs.page.locator('[data-testid="video-grid"] > div').count();
-  const obsAudio = await obs.page.evaluate(() => window.__audioDecode);
-  result.v3 = { videoGridCells: obsGridCells, audioDecodeEvents: obsAudio };
-  result.verdicts.V3 = obsGridCells >= 2 && obsAudio.count > 0;
+    // --- V3: observer が映像・音声を受信できている ---
+    const obsGridCells = await obs.page.locator('[data-testid="video-grid"] > div').count();
+    const obsAudio = await obs.page.evaluate(() => window.__audioDecode);
+    result.v3 = { videoGridCells: obsGridCells, audioDecodeEvents: obsAudio };
+    result.verdicts.V3 = obsGridCells >= 2 && obsAudio.count > 0;
 
-  // --- V4: moderator の UI に observer がバッジ付きで見える ---
-  const modListText = await mod.page.locator('[data-testid="participant-list"]').innerText();
-  const modBadge = await mod.page.locator(`[data-testid="observer-badge-${obsSelf.userId}"]`).count();
-  result.v4 = { participantListText: modListText, badgeCount: modBadge };
-  result.verdicts.V4 = modListText.includes('obs') && modBadge > 0;
+    // --- V4: moderator の UI に observer がバッジ付きで見える ---
+    const modListText = await mod.page.locator('[data-testid="participant-list"]').innerText();
+    const modBadge = await mod.page.locator(`[data-testid="observer-badge-${obsSelf.userId}"]`).count();
+    result.v4 = { participantListText: modListText, badgeCount: modBadge };
+    result.verdicts.V4 = modListText.includes('obs') && modBadge > 0;
 
-  // --- V6: SDK レベル漏洩の記録（panelist にも user-added は届く） ---
-  const panUserAdded = await pan.page.evaluate(() => window.__userAdded);
-  result.v6 = {
-    panelistUserAddedEvents: panUserAdded,
-    note: 'アプリ UI 層秘匿の限界の証拠: SDK イベント上は observer が panelist クライアントにも届く',
-  };
-  result.verdicts.V6 = panUserAdded.flat().some((u) => u.userId === obsSelf.userId);
-
-  await browser.close();
+    // --- V6: SDK レベル漏洩の記録（panelist にも user-added は届く） ---
+    const panUserAdded = await pan.page.evaluate(() => window.__userAdded);
+    result.v6 = {
+      panelistUserAddedEvents: panUserAdded,
+      note: 'アプリ UI 層秘匿の限界の証拠: SDK イベント上は observer が panelist クライアントにも届く',
+    };
+    result.verdicts.V6 = panUserAdded.flat().some((u) => u.userId === obsSelf.userId);
+  } finally {
+    await browser.close();
+  }
 
   await mkdir(OUT_DIR, { recursive: true });
   const out = new URL('mirror-room-samples.json', OUT_DIR);
