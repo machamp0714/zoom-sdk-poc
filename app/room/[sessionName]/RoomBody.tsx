@@ -6,6 +6,7 @@ import { QualityPanel } from './QualityPanel';
 import { RouteDiagnostics } from './RouteDiagnostics';
 import { RecordingControls } from './RecordingControls';
 import { ModeratorControls } from './ModeratorControls';
+import { ObserverAudio } from './ObserverAudio';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Props = { client: any; stream: any; role: Role; sessionName: string };
@@ -20,7 +21,12 @@ export function RoomBody({ client, stream, role, sessionName }: Props) {
       {canManageParticipants(role) && <ModeratorControls client={client} />}
       {canBroadcast(role)
         ? <ControlBar client={client} stream={stream} />
-        : <p data-testid="observer-note" style={{ fontSize: 12, color: '#666' }}>観覧モード（オブザーバー）：視聴のみ。</p>}
+        : (
+          <div>
+            <p data-testid="observer-note" style={{ fontSize: 12, color: '#666' }}>観覧モード（オブザーバー）：視聴のみ。</p>
+            <ObserverAudio stream={stream} />
+          </div>
+        )}
     </div>
   );
 }
