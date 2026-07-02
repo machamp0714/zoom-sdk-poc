@@ -63,6 +63,11 @@ panelist クライアントにも以下は届く。自社アプリ UI しか見�
 - observer join 時の `user-added` イベント（ペイロードに `displayName: "obs"`, `userIdentity: "observer/obs-tvb5iu"`）。
 - `getAllUser()` に observer がフル情報で列挙される（identity・isSpeakerOnly 含む）。
 - devtools / ネットワーク層での観測。
+- **role はトークン発行時にクライアント自己申告**（本 PoC の `/api/token` は無認証で `role` を受ける）。
+  つまり誰でも observer（panelist から隠れる）や moderator（host トークン + observer 一覧閲覧）を
+  自己選択できる。**本番では認証済みユーザーの role をサーバー側で決定してから発行することが
+  本秘匿機構の成立条件**。発行後の偽装は不可（role はサーバーが JWT `user_identity` に署名して埋め込み、
+  `parseIdentityRole` は先頭プレフィックスのみ読むため body 経由の `observer/x` 注入も効かない）。
 - 対象者がブラウザ拡張等で DOM 外のデータを見る運用リスクは残る。SDK レベルの秘匿が要件になった場合は
   livekit の `ParticipantPermission.hidden`（サーバーレベル不可視）が対照（→ `cannot-reproduce.md`）。
 
