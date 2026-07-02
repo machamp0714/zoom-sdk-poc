@@ -1,9 +1,11 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { participantRole } from '@/lib/zoom/identity';
+import type { Role } from '@/lib/zoom/roles';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Props = { client: any };
-type U = { userId: number; displayName: string };
+type U = { userId: number; displayName: string; role: Role | null };
 
 export function ModeratorControls({ client }: Props) {
   const [others, setOthers] = useState<U[]>([]);
@@ -14,7 +16,7 @@ export function ModeratorControls({ client }: Props) {
     const refresh = () => {
       const me = client.getCurrentUserInfo().userId;
       setOthers(client.getAllUser().filter((u: any) => u.userId !== me)
-        .map((u: any) => ({ userId: u.userId, displayName: u.displayName })));
+        .map((u: any) => ({ userId: u.userId, displayName: u.displayName, role: participantRole(u) })));
     };
     refresh();
     client.on('user-added', refresh);
@@ -39,7 +41,7 @@ export function ModeratorControls({ client }: Props) {
         {others.length === 0 && <li>他の参加者なし</li>}
         {others.map((u) => (
           <li key={u.userId}>
-            {u.displayName}{' '}
+            {u.displayName}{u.role === 'observer' && ' 👁観察者'}{' '}
             <button data-testid={`btn-kick-${u.userId}`} onClick={() => kick(u.userId, u.displayName)} disabled={busy === u.userId}>
               {busy === u.userId ? '処理中…' : '退出させる'}
             </button>

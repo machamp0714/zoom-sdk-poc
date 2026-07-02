@@ -14,6 +14,7 @@ GH-5317 DEC-02（メディアベンダ選定）の一次資料。各行は **liv
 | 7 | 録画(A+B) | **サーバー** Egress 起動 → minio（filepath 自前指定） | **client** `getRecordingClient().startCloudRecording()` → Zoom クラウド → `session.recording_completed` webhook → DL → minio 転送 | ⚠️ | 差大 | **サーバー処理の重心が逆**（下記）。Zoom クラウド経由必須・**要有料アドオン**・BYOS はアカウント単位で per-call filepath 不可 |
 | 8 | Webhook 検証(B) | `WebhookReceiver` | `x-zm-signature` の HMAC-SHA256（`v0:{ts}:{body}`）を自前検証 + `endpoint.url_validation` チャレンジ応答 | ✅ | 同等 | `webhook.ts` で実装・vitest 検証済み |
 | 9 | 強制退出(E) | **サーバー** `RoomServiceClient.removeParticipant` | host が **client から** `client.removeUser(userId)` | ✅ | むしろ減 | **サーバー処理の重心が逆**（下記）。サーバー API 不要 |
+| 10 | ミラールーム（不可視 observer） | `ParticipantPermission.hidden` で**サーバーレベル**に不可視化 | **アプリ UI 層**で秘匿: JWT `user_identity` に `role/base` 埋め込み→可視性マトリクスで UI filter + `startAudio({speakerOnly:true})` 受信専用音声 | ⚠️ | やや増 | SDK レベルの不可視参加者機能なし。SDK イベント上は panelist にも observer が届く（Issue #4 実機検証, → `mirror-room.md` V6）。実査は自社アプリ UI のみ見る前提で実用上秘匿可 |
 
 ## サーバー処理の重心の逆転（本 POC で確定した中核的差分）
 
